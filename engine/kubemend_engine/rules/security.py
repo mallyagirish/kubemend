@@ -1,4 +1,4 @@
-"""KM006-KM010: pod and container security context basics."""
+"""KM006-KM011: pod and container security context basics."""
 
 from __future__ import annotations
 
@@ -215,4 +215,36 @@ class CapabilitiesNotDropped(Rule):
                 if "ALL" not in drop:
                     caps["drop"] = ["ALL"]
                     return True
+        return False
+
+
+class AutomountedServiceAccountToken(Rule):
+    id = "KM011"
+    severity = "medium"
+    title = "Service account token automounted"
+    explanation = (
+        "Every pod gets a service account token mounted by default. A "
+        "compromised container can present that token to the Kubernetes API "
+        "server and query or attack the cluster within the service account's "
+        "RBAC scope. Workloads that never call the API should not carry "
+        "credentials they cannot use safely."
+    )
+
+    def check(self, ctx: WorkloadContext) -> list[Finding]:
+        if ctx.pod_spec.get("automountServiceAccountToken") is False:
+            return []
+        return [
+            self.finding(
+                ctx,
+                container=None,
+                field_path=f"{ctx.path_prefix}.automountServiceAccountToken",
+                message="automountServiceAccountToken is not set to false",
+                fix_description="set automountServiceAccountToken=false",
+            )
+        ]
+
+    def apply_fix(self, ctx: WorkloadContext, finding: Finding) -> bool:
+        if ctx.pod_spec.get("automountServiceAccountToken") is not False:
+            ctx.pod_spec["automountServiceAccountToken"] = False
+            return True
         return False

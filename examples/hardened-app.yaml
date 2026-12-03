@@ -15,6 +15,7 @@ spec:
       labels:
         app: api
     spec:
+      automountServiceAccountToken: false
       securityContext:
         seccompProfile:
           type: RuntimeDefault
