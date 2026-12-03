@@ -84,6 +84,7 @@ kubemend-report manifests/ --format html --out report.html
 | KM008 | medium | No seccomp profile | Sets pod `seccompProfile: RuntimeDefault` |
 | KM009 | high | hostNetwork / hostPID / hostIPC enabled | Sets the flags to `false` |
 | KM010 | medium | Capabilities not dropped | Sets `capabilities.drop: ["ALL"]` |
+| KM011 | medium | Service account token automounted | Sets `automountServiceAccountToken: false` |
 
 **Why KM005 has no patch:** pinning an image means writing a real `sha256`
 digest, and the true digest lives in your registry, not in the manifest. A

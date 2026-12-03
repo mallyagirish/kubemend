@@ -5,6 +5,7 @@ from .images import MutableImageTag
 from .probes import MissingLivenessProbe, MissingReadinessProbe
 from .resources import MissingLimits, MissingRequests
 from .security import (
+    AutomountedServiceAccountToken,
     CapabilitiesNotDropped,
     HostNamespacesEnabled,
     MissingSeccompProfile,
@@ -23,6 +24,7 @@ ALL_RULES: list[Rule] = [
     MissingSeccompProfile(),
     HostNamespacesEnabled(),
     CapabilitiesNotDropped(),
+    AutomountedServiceAccountToken(),
 ]
 
 RULES_BY_ID = {rule.id: rule for rule in ALL_RULES}

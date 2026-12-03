@@ -18,7 +18,7 @@ def _ids(findings):
 
 def test_example_triggers_every_rule():
     findings = scan_path(VULNERABLE)
-    assert _ids(findings) == {f"KM{ n:03d}" for n in range(1, 11)}
+    assert _ids(findings) == {f"KM{ n:03d}" for n in range(1, 12)}
 
 
 def test_hardened_example_is_clean():
@@ -35,7 +35,7 @@ def test_dry_run_never_touches_the_file():
 
 def test_fix_then_rescan_leaves_only_km005(tmp_path):
     _original, patched, fixed = fix_file(VULNERABLE)
-    assert len(fixed) == 9  # everything except guidance-only KM005
+    assert len(fixed) == 10  # everything except guidance-only KM005
     target = tmp_path / "app.yaml"
     target.write_text(patched)
     assert _ids(scan_path(str(target))) == {"KM005"}

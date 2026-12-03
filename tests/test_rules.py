@@ -8,7 +8,7 @@ import pytest
 from kubemend_engine import fix_file, scan_path
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
-AUTO_FIXABLE = ["KM001", "KM002", "KM003", "KM004", "KM006", "KM007", "KM008", "KM009", "KM010"]
+AUTO_FIXABLE = ["KM001", "KM002", "KM003", "KM004", "KM006", "KM007", "KM008", "KM009", "KM010", "KM011"]
 
 
 def _ids(findings):
@@ -51,3 +51,28 @@ def test_findings_cite_field_paths():
     assert km001.field_path == "spec.template.spec.containers[0].resources.requests"
     assert km001.resource == "Deployment/default/demo"
     assert km001.container == "app"
+
+
+# KM011 specific tests
+def test_km011_fires_when_field_absent():
+    findings = scan_path(os.path.join(FIXTURES, "KM011", "vulnerable.yaml"))
+    km011 = [f for f in findings if f.rule_id == "KM011"]
+    assert len(km011) == 1
+    assert "automountServiceAccountToken" in km011[0].field_path
+
+
+def test_km011_does_not_fire_when_false(tmp_path):
+    target = tmp_path / "clean.yaml"
+    target.write_text(open(os.path.join(FIXTURES, "KM011", "fixed.yaml")).read())
+    findings = scan_path(str(target))
+    assert "KM011" not in {f.rule_id for f in findings}
+
+
+def test_km011_fix_sets_field_and_nothing_else_changes(tmp_path):
+    source = os.path.join(FIXTURES, "KM011", "vulnerable.yaml")
+    _original, patched, fixed = fix_file(source)
+    assert any(f.rule_id == "KM011" for f in fixed)
+    target = tmp_path / "patched.yaml"
+    target.write_text(patched)
+    findings_after = scan_path(str(target))
+    assert "KM011" not in {f.rule_id for f in findings_after}
